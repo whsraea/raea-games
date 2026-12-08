@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAEA Games</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{--bg:#060D24;--panel:#0E1B40;--line:#2B4686;--fg:#F3F5FA;--mut:#9DAAD0;--amb:#FFA93A;--cy:#5BC8DE}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--fg);font-family:'Space Grotesk',system-ui,sans-serif;
+background:linear-gradient(rgba(91,200,222,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(91,200,222,.05) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(900px 500px at 85% -10%,#16307A,transparent 60%),var(--bg);
+display:flex;align-items:center;justify-content:center;padding:24px 16px}
+.w{width:min(760px,100%)}.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--amb)}
+h1{font-size:clamp(34px,6vw,56px);margin:6px 0 8px}p{color:var(--mut);line-height:1.5}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
+a.c{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--amb);border-radius:10px;padding:22px;transition:transform .15s,border-color .15s}
+a.c:hover{transform:translateY(-3px);border-color:var(--amb)}a.c h2{margin:6px 0}
+</style>
+</head>
+<body><div class="w">
+<div class="mono">Rocketry &amp; Aviation Engineering Association</div>
+<h1>RAEA Games</h1>
+<p>Games for meetings and for fun between them.</p>
+<div class="g">
+<a class="c" href="wordle/"><div class="mono" style="color:var(--cy)">Play anytime</div><h2>RAEA Wordle</h2><p>Guess the aerospace word. Daily puzzle or unlimited, 5 to 8 letters.</p></a>
+<a class="c" href="jeopardy/"><div class="mono" style="color:var(--cy)">Meeting game</div><h2>RAEA Jeopardy</h2><p>Team trivia board with Daily Doubles and Final Jeopardy.</p></a>
+</div></div></body></html>

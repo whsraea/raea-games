@@ -209,7 +209,7 @@
     open('endModal');
   }
   function shareText() {
-    var em = { correct: '🟧', present: '🟦', absent: '⬛' };
+    var em = { correct: '🟩', present: '🟨', absent: '⬛' };
     var head = TITLE + (S.play === 'daily' ? ' #' + dayNumber() : '') + ' (' + S.len + ' letters) ' + (S.won ? S.guesses.length : 'X') + '/' + MAX_GUESSES + (S.hint ? ' (hint)' : '');
     return head + '\n' + S.guesses.map(function (g) { return score(g, S.entry.w).map(function (r) { return em[r]; }).join(''); }).join('\n') + '\n' + SITE_URL;
   }

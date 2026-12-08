@@ -3,25 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RAEA Games</title>
+<title>RAEA Jeopardy</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-:root{--bg:#060D24;--panel:#0E1B40;--line:#2B4686;--fg:#F3F5FA;--mut:#9DAAD0;--amb:#FFA93A;--cy:#5BC8DE}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--fg);font-family:'Space Grotesk',system-ui,sans-serif;
-background:linear-gradient(rgba(91,200,222,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(91,200,222,.05) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(900px 500px at 85% -10%,#16307A,transparent 60%),var(--bg);
-display:flex;align-items:center;justify-content:center;padding:24px 16px}
-.w{width:min(760px,100%)}.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:var(--amb)}
-h1{font-size:clamp(34px,6vw,56px);margin:6px 0 8px}p{color:var(--mut);line-height:1.5}
-.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:22px}
-a.c{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--amb);border-radius:10px;padding:22px;transition:transform .15s,border-color .15s}
-a.c:hover{transform:translateY(-3px);border-color:var(--amb)}a.c h2{margin:6px 0}
+:root{--bg:#060D24;--panel:#0E1B40;--line:#2B4686;--fg:#F3F5FA;--mut:#9DAAD0;--amb:#FFA93A;--cy:#5BC8DE;--ok:#6EE7A0;--bad:#FF7A7A}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh;color:var(--fg);font-family:'Space Grotesk',system-ui,sans-serif;
+  background:linear-gradient(rgba(91,200,222,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(91,200,222,.05) 1px,transparent 1px) 0 0/40px 40px,radial-gradient(1000px 600px at 85% -10%,#16307A,transparent 60%),var(--bg)}
+button{font:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:18px 16px 30px}
+.mono{font-family:'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:14px}
+h1{margin:2px 0 0;font-size:clamp(26px,3.4vw,44px)}
+.tag{font-size:12px;color:var(--amb)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.tab,.ghost{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-weight:700;color:var(--mut)}
+.tab.on{background:var(--amb);border-color:var(--amb);color:#0A1530}
+.ghost:hover,.tab:hover{border-color:var(--amb);color:var(--fg)}
+.teams{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.team{flex:1 1 170px;background:rgba(14,27,64,.85);border:1px solid var(--line);border-left:5px solid var(--amb);border-radius:8px;padding:10px 12px}
+.team input{width:100%;background:transparent;border:0;color:var(--fg);font:700 17px 'Space Grotesk',sans-serif;outline:none}
+.team .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.team .s{font:700 30px 'JetBrains Mono',monospace;color:var(--amb)}
+.team .s.neg{color:var(--bad)}
+.adj{display:flex;gap:4px}
+.adj button{background:transparent;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--mut);font-size:13px}
+.board{display:grid;gap:8px}
+.cat{background:#0B173A;border:1px solid var(--line);border-bottom:3px solid var(--cy);border-radius:8px;padding:12px 8px;min-height:72px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:clamp(12px,1.4vw,20px)}
+.tile{background:rgba(19,36,79,.92);border:1px solid var(--line);border-radius:8px;color:var(--amb);font:700 clamp(20px,3vw,44px) 'JetBrains Mono',monospace;min-height:clamp(64px,10vh,110px);transition:transform .15s,border-color .15s,background .15s}
+.tile:hover{transform:translateY(-3px);border-color:var(--amb);background:#1B3270}
+.tile.used{background:transparent;color:transparent;border-style:dashed;border-color:#1E2E58;pointer-events:none}
+.hint{color:var(--mut);font-size:14px;margin-top:12px}
+.modal{position:fixed;inset:0;background:rgba(3,7,20,.94);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+.modal.on{opacity:1;pointer-events:auto}
+.card{width:min(1000px,100%);background:var(--panel);border:1px solid var(--line);border-left:8px solid var(--amb);border-radius:10px;padding:clamp(20px,4vw,48px);transform:scale(.94) translateY(16px);transition:transform .25s}
+.modal.on .card{transform:none}
+.timer{height:6px;background:#1A2850;border-radius:3px;overflow:hidden;margin:14px 0 4px}
+.timer i{display:block;height:100%;width:100%;background:var(--cy);transform-origin:left}
+.q{font-size:clamp(24px,3.6vw,48px);font-weight:700;line-height:1.25;margin:18px 0 22px}
+.a{font-size:clamp(20px,3vw,36px);font-weight:700;color:var(--ok);min-height:1.3em;opacity:0;transform:translateY(8px);transition:.3s;margin-bottom:22px}
+.a.on{opacity:1;transform:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.primary{background:var(--amb);color:#0A1530;border:0;border-radius:8px;padding:12px 18px;font-weight:700}
+.judge{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:8px;padding:4px 4px 4px 10px;font-weight:700}
+.judge button{border:0;border-radius:6px;padding:7px 11px;font-weight:700}
+.yes{background:rgba(110,231,160,.18);color:var(--ok)}
+.no{background:rgba(255,122,122,.15);color:var(--bad)}
+.judge.done{opacity:.4;pointer-events:none}
+.dd{text-align:center}
+.dd .big{font:700 clamp(40px,8vw,96px) 'Space Grotesk',system-ui,sans-serif;color:var(--amb);letter-spacing:.04em;animation:pulse 1s ease 2}
+.field{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:18px 0}
+select,input[type=number]{background:#0A1530;border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:10px 12px;font:700 18px 'Space Grotesk',system-ui,sans-serif}
+.wagers{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+.wagers label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+@keyframes pulse{50%{transform:scale(1.08)}}
 </style>
 </head>
-<body><div class="w">
-<div class="mono">Rocketry &amp; Aviation Engineering Association</div>
-<h1>RAEA Games</h1>
-<p>Games for meetings and for fun between them.</p>
-<div class="g">
-<a class="c" href="wordle/"><div class="mono" style="color:var(--cy)">Play anytime</div><h2>RAEA Wordle</h2><p>Guess the aerospace word. Daily puzzle or unlimited, 5 to 8 letters.</p></a>
-<a class="c" href="jeopardy/"><div class="mono" style="color:var(--cy)">Meeting game</div><h2>RAEA Jeopardy</h2><p>Team trivia board with Daily Doubles and Final Jeopardy.</p></a>
-</div></div></body></html>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="mono tag">RAEA · Game night</div><h1 id="title">RAEA Jeopardy</h1></div>
+    <div class="ctl" id="tabs"></div>
+    <div class="ctl">
+      <button class="ghost" id="addT">+ Team</button>
+      <button class="ghost" id="rmT">− Team</button>
+      <button class="ghost" id="reset">New game</button>
+    </div>
+  </header>
+  <div class="teams" id="teams"></div>
+  <div class="board" id="board"></div>
+  <p class="hint">Click a tile and read the clue aloud. <b>Space</b> reveals the answer. Mark each team right (+) or wrong (−), then press <b>Done</b>. <b>Esc</b> closes without using the tile. Click team names to rename them. Scores save automatically if the page reloads.</p>
+</div>
+
+<div class="modal" id="modal"><div class="card" id="card"></div></div>
+
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

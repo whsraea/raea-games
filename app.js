@@ -65,7 +65,8 @@
     var daily = S.play === 'daily' ? dailyEntry(n) : null;
     var saved = fresh ? null : store.get('game:' + gameKey(), null);
     var savedEntry = saved && byLen[n].filter(function (e) { return e.w === saved.w; })[0];
-    if (savedEntry && (!daily || daily.w === savedEntry.w)) {
+    // a finished Unlimited game is never restored: you always come back to a fresh word
+    if (savedEntry && (daily ? daily.w === savedEntry.w : !saved.over)) {
       S.entry = savedEntry; S.guesses = saved.g || []; S.over = !!saved.over; S.won = !!saved.won; S.hint = !!saved.hint;
     } else {
       S.entry = daily || nextUnlimited(n); S.guesses = []; S.over = false; S.won = false; S.hint = false;
@@ -120,6 +121,9 @@
     }
     document.querySelectorAll('#lenSeg button').forEach(function (b) { b.classList.toggle('on', +b.dataset.len === n); });
     document.querySelectorAll('#playSeg button').forEach(function (b) { b.classList.toggle('on', b.dataset.play === S.play); });
+    var ab = $('btnAfter');
+    ab.hidden = !S.over;
+    ab.textContent = S.play === 'unlimited' ? 'Next word ➜' : 'Daily done · see result';
     var hb = $('btnHint'); hb.classList.toggle('used', S.hint); hb.textContent = S.hint ? 'Category: ' + S.entry.cat : 'Hint';
     $('status').textContent = S.play === 'daily' ? 'Daily #' + dayNumber() + ' · ' + n + ' letters' : 'Unlimited · ' + n + ' letters · ' + byLen[n].length + ' words in bank';
   }
@@ -141,6 +145,7 @@
 
   // ---------- input ----------
   function press(k) {
+    if (S.over && k === 'Enter' && !anyModalOpen()) { if (S.play === 'unlimited') nextWord(); else showEnd(); return; }
     if (S.over || S.busy || anyModalOpen()) return;
     if (k === 'Enter') return submit();
     if (k === 'Backspace') { S.cur = S.cur.slice(0, -1); return render(); }
@@ -232,6 +237,7 @@
   $('btnCloseEnd').onclick = closeModals;
   $('btnShare').onclick = function () { copy(shareText()); };
   $('btnNext').onclick = nextWord;
+  $('btnAfter').onclick = function () { if (S.play === 'unlimited') nextWord(); else showEnd(); };
   $('btnHint').onclick = function () { if (!S.hint && !S.over) { S.hint = true; save(); render(); } };
   document.querySelectorAll('#lenSeg button').forEach(function (b) {
     b.onclick = function () { S.len = +b.dataset.len; store.set('len', S.len); S.entry = null; startGame(false); b.blur(); };
